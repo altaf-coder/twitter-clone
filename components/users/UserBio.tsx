@@ -1,0 +1,64 @@
+import usercurrentUser from "@/hooks/useCurrentUser";
+import useUser from "@/hooks/useUser";
+import { format } from "date-fns";
+import { useMemo } from "react";
+import Button from "../Button";
+import { BiCalendar } from "react-icons/bi";
+import useEditModel from "@/hooks/useEditModel";
+import useFollow from "@/hooks/useFollow";
+
+interface UserBioProps {
+  userId: string;
+}
+
+const UserBio: React.FC<UserBioProps> = ({ userId }) => {
+  const useEdit = useEditModel();
+  const { data: currentUser } = usercurrentUser();
+  const { data: fetchUser } = useUser(userId);
+  const { isFollowing, toogleFollow } = useFollow(userId);
+  const createdAt = useMemo(() => {
+    if (!fetchUser?.createdAt) return null;
+    return format(new Date(fetchUser.createdAt), "MMMM yyyy");
+  }, [fetchUser?.createdAt]);
+  return (
+    <div className="border-b-[1px] border-neutral-800 pb-4">
+      <div className="flex justify-end p-2">
+        {currentUser?.id == userId ? (
+          <Button secondary lable="Edit" onClick={useEdit.oonOpen} />
+        ) : (
+          <Button
+            secondary={!isFollowing}
+            outline={isFollowing}
+            lable={isFollowing ? "Unfollow" : "Follow"}
+            onClick={toogleFollow}
+          />
+        )}
+      </div>
+      <div className="mt-8 px-4">
+        <div className="flex flex-col">
+          <p className="text-white text-2xl font-semibold">{fetchUser?.name}</p>
+          <p className="text-md text-neutral-500">@{fetchUser?.username}</p>
+        </div>
+        <div className="flex flex-col mt-4">
+          <p className="text-white">{fetchUser?.bio}</p>
+          <div className="flex flex-row items-center gap-2 mt-4 text-neutral-500">
+            <BiCalendar size={24} />
+            <p>Joined {createdAt}</p>
+          </div>
+        </div>
+        <div className="flex flex-row items-center gap-6 mt-4">
+          <div className="flex flex-row items-center gap-1">
+            <p className="text-white">{fetchUser?.followingIds.length}</p>
+            <p className="text-neutral-500">Following</p>
+          </div>
+          <div className="flex flex-row items-center gap-1">
+            <p className="text-white">{fetchUser?.followersCount || 0}</p>
+            <p className="text-neutral-500">Followers</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default UserBio;
